@@ -28,7 +28,7 @@ FEEDS = [
     {"nama": "ANTARA - Liga Inggris", "channel": "bola", "warna": 0x6C2BD9,
      "url": "https://www.antaranews.com/rss/sepakbola-liga-inggris-premier.xml"},
 ]
-MAKS_PER_FEED = 1   # maksimal kiriman per sumber tiap kali jalan
+MAKS_PER_FEED = 1   # berita terbaru yang dikirim per sumber tiap hari
 UMUR_MAKS_HARI = 3  # berita lebih tua dari ini dilewati
 # ------------------------------------------
 
