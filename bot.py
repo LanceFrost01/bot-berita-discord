@@ -21,8 +21,6 @@ from pathlib import Path
 FEEDS = [
     {"nama": "eFootball (Steam)", "channel": "efootball", "warna": 0x1E50FF,
      "url": "https://store.steampowered.com/feeds/news/app/1665460"},
-    {"nama": "ANTARA - Liga Indonesia", "channel": "bola", "warna": 0xE02020,
-     "url": "https://www.antaranews.com/rss/sepakbola-liga-indonesia.xml"},
     {"nama": "ANTARA - Internasional", "channel": "bola", "warna": 0x18A558,
      "url": "https://www.antaranews.com/rss/sepakbola-internasional.xml"},
     {"nama": "ANTARA - Liga Inggris", "channel": "bola", "warna": 0x6C2BD9,
