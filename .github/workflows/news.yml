@@ -2,7 +2,11 @@ name: Berita Discord
 
 on:
   schedule:
-    - cron: "53 7 * * *"   # tiap hari 14.53 WIB
+    # Jam di sini UTC (WIB - 7). Bot tetap kirim sekali sehari;
+    # dua jam terakhir cuma cadangan kalau GitHub melewatkan yang pertama.
+    - cron: "53 7 * * *"   # 14.53 WIB
+    - cron: "23 8 * * *"   # 15.23 WIB (cadangan)
+    - cron: "53 8 * * *"   # 15.53 WIB (cadangan)
   workflow_dispatch:           # tombol jalankan manual
 
 permissions:
@@ -17,6 +21,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}   # selalu pakai seen.json terbaru
       - name: Kirim berita baru
         run: python3 bot.py
         env:
