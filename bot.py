@@ -97,6 +97,12 @@ def main():
                "efootball": os.environ.get("DISCORD_WEBHOOK_EFOOTBALL", "").strip() or utama}
 
     state = json.loads(STATE.read_text()) if STATE.exists() else {"feeds": [], "seen": []}
+    # Jadwal punya beberapa jam cadangan; kalau hari ini sudah jalan, lewati.
+    terjadwal = os.environ.get("GITHUB_EVENT_NAME") == "schedule"
+    hari_ini = datetime.now(timezone(timedelta(hours=7))).date().isoformat()
+    if terjadwal and state.get("terakhir") == hari_ini:
+        print("Hari ini sudah jalan, dilewati.")
+        return
     seen = dict.fromkeys(state["seen"])
     batas = datetime.now(timezone.utc) - timedelta(days=UMUR_MAKS_HARI)
     gagal = 0
@@ -113,8 +119,10 @@ def main():
                 antre = baru[-1:]
                 seen.update(dict.fromkeys(b["link"] for b in baru[:-1]))
             else:
-                seen.update(dict.fromkeys(b["link"] for b in baru if b["tgl"] < batas))
-                antre = [b for b in baru if b["tgl"] >= batas][:MAKS_PER_FEED]
+                # Ambil yang paling baru; sisanya dianggap lewat, tidak dikirim besok.
+                antre = [b for b in baru if b["tgl"] >= batas][-MAKS_PER_FEED:]
+                pilih = {b["link"] for b in antre}
+                seen.update(dict.fromkeys(b["link"] for b in baru if b["link"] not in pilih))
             for b in antre:
                 kirim(webhook[feed["channel"]], feed, b)
                 seen[b["link"]] = None
@@ -128,6 +136,9 @@ def main():
             print(f"::warning::{feed['nama']} gagal: {type(e).__name__}: {e}")
     if gagal == len(FEEDS):
         sys.exit("Semua sumber gagal. Cek webhook dan koneksi.")
+    if terjadwal:
+        state["terakhir"] = hari_ini
+        simpan()
 
 
 if __name__ == "__main__":
